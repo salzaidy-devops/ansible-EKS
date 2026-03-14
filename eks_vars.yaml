@@ -1,0 +1,3 @@
+k8s_namespace : "my-app-namespace"
+deployment_manifest_path: "./nginx_deployment.yml"
+kubeconfig_path: "~/kubeconfig_ansible_EKS_demo"

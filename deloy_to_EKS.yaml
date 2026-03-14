@@ -1,0 +1,42 @@
+---
+- name: Deploy application to EKS cluster
+  hosts: localhost
+  gather_facts: no
+
+  vars_files:
+    - eks_vars.yaml
+
+  tasks:
+    - name: Create a k8s namespace for the application
+      kubernetes.core.k8s:
+        api_version: v1
+        kind: Namespace
+        name: "{{ k8s_namespace }}"
+        state: present
+        kubeconfig: "{{ kubeconfig_path }}"
+      register: namespace_result
+
+    - debug:
+        msg: "Namespace creation result: {{ namespace_result }}"
+
+
+
+    - name: Deploy nginx application to EKS cluster
+      kubernetes.core.k8s:
+        src: "{{ deployment_manifest_path }}"
+        state: present
+        kubeconfig: "{{ kubeconfig_path }}"
+        namespace: "{{ k8s_namespace }}"
+      register: deployment_result
+    
+    - debug:
+        msg: "Deployment result: {{ deployment_result }}"
+
+
+    # - name: Set up kubectl configuration for EKS cluster
+    #   command: aws eks update-kubeconfig --region {{ aws_region }} --name {{ eks_cluster_name }}
+    #   register: kubeconfig_setup
+    #   changed_when: false
+    
+    # - debug:
+    #     msg: "Kubectl configuration set up for EKS cluster: {{ kubeconfig_setup.stdout }}"
